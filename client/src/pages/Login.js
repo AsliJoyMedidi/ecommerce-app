@@ -1,59 +1,86 @@
 import { useState } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
-import Layout from "../components/Layout";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-const login = async () => {
-  try {
-    const res = await API.post("/auth/login", {
-      email,
-      password,
-    });
+  const handleLogin = async () => {
+    try {
+      const res = await API.post("/auth/login", {
+        email,
+        password,
+      });
 
-    // 🔐 Save token
-    localStorage.setItem("token", res.data.token);
+      // 💾 store token
+      localStorage.setItem("token", res.data.token);
 
-    // 💡 Optional: save user info
-    localStorage.setItem("user", JSON.stringify(res.data.user));
+      // 💾 store user (optional)
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
-    alert("Login successful");
+      alert("Login successful 🚀");
 
-    // 🚀 redirect to dashboard
-    window.location.href = "/dashboard";
-  } catch (err) {
-    alert(err.response?.data?.message || "Login failed");
-  }
-};
-
-return (
-  <Layout>
-    {/* orders UI */}
-  </Layout>
-);
+      // 👉 redirect to dashboard
+      navigate("/dashboard");
+    } catch (err) {
+      alert(err.response?.data?.message || "Login failed");
+    }
+  };
 
   return (
-    <div style={{ padding: 50 }}>
-      <h2>Admin Login</h2>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh",
+        background: "#f4f4f4",
+      }}
+    >
+      <div
+        style={{
+          padding: 30,
+          background: "white",
+          borderRadius: 10,
+          width: 300,
+          boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h2 style={{ textAlign: "center" }}>Admin Login</h2>
 
-      <input
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <br />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ width: "100%", padding: 10, marginTop: 10 }}
+        />
 
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <br />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          style={{ width: "100%", padding: 10, marginTop: 10 }}
+        />
 
-      <button onClick={login}>Login</button>
+        <button
+          onClick={handleLogin}
+          style={{
+            width: "100%",
+            padding: 10,
+            marginTop: 20,
+            background: "black",
+            color: "white",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Login
+        </button>
+      </div>
     </div>
   );
 }
