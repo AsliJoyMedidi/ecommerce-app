@@ -1,7 +1,7 @@
 const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 
-// 🛒 Place Order
+// 🛒 PLACE ORDER (USER)
 const placeOrder = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -14,21 +14,19 @@ const placeOrder = async (req, res) => {
       return res.status(400).json({ message: "Cart is empty" });
     }
 
-    // calculate total
     let totalAmount = 0;
 
     cart.products.forEach((item) => {
       totalAmount += item.product.price * item.quantity;
     });
 
-    // create order
     const order = await Order.create({
       user: userId,
       products: cart.products,
       totalAmount,
+      status: "pending",
     });
 
-    // clear cart
     cart.products = [];
     await cart.save();
 
@@ -38,8 +36,10 @@ const placeOrder = async (req, res) => {
   }
 };
 
-// 📦 Get User Orders
-const getOrders = async (req, res) => {
+
+
+// 📦 GET USER ORDERS (USER ONLY)
+const getUserOrders = async (req, res) => {
   try {
     const orders = await Order.find({ user: req.user.id }).populate(
       "products.product"
@@ -51,7 +51,50 @@ const getOrders = async (req, res) => {
   }
 };
 
+
+
+// 📊 GET ALL ORDERS (ADMIN DASHBOARD)
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("products.product")
+      .populate("user", "name email");
+
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+// 🔄 UPDATE ORDER STATUS (ADMIN ONLY)
+const updateOrderStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    order.status = status || order.status;
+
+    const updatedOrder = await order.save();
+
+    res.json(updatedOrder);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+// EXPORT
 module.exports = {
   placeOrder,
-  getOrders,
+  getUserOrders,
+  getAllOrders,
+  updateOrderStatus,
 };

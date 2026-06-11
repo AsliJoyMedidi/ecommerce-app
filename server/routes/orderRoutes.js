@@ -1,16 +1,30 @@
 const express = require("express");
+const router = express.Router();
 
 const {
   placeOrder,
-  getOrders,
+  getUserOrders,
+  getAllOrders,
+  updateOrderStatus,
 } = require("../controllers/orderController");
 
-const { protect } = require("../middleware/authMiddleware");
+const { protect, admin } = require("../middleware/authMiddleware");
 
-const router = express.Router();
 
-// 📦 Orders
+// 🛒 PLACE ORDER (USER)
 router.post("/place", protect, placeOrder);
-router.get("/", protect, getOrders);
+
+
+// 📦 GET LOGGED-IN USER ORDERS
+router.get("/my", protect, getUserOrders);
+
+
+// 📊 GET ALL ORDERS (ADMIN ONLY)
+router.get("/", protect, admin, getAllOrders);
+
+
+// 🔄 UPDATE ORDER STATUS (ADMIN ONLY)
+router.put("/:id", protect, admin, updateOrderStatus);
+
 
 module.exports = router;
